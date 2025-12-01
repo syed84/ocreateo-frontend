@@ -37,7 +37,7 @@ export default function WebSocketMonitor() {
             taskDeleted: 'border-red-500 bg-red-50',
             taskCompleted: 'border-emerald-500 bg-emerald-50',
             taskReminders: 'border-purple-500 bg-purple-50',
-            testBroadcast: 'border-gray-500 bg-gray-50',
+            pong: 'border-gray-500 bg-gray-50',
         };
         return colors[type] || 'border-gray-300 bg-white';
     };
@@ -50,7 +50,7 @@ export default function WebSocketMonitor() {
             taskDeleted: '🗑️',
             taskCompleted: '✓',
             taskReminders: '⏰',
-            testBroadcast: '📢',
+            pong: '🏓',
         };
         return icons[type] || '📡';
     };
@@ -60,7 +60,7 @@ export default function WebSocketMonitor() {
             {/* Floating Status Button */}
             <button
                 onClick={() => setIsOpen(true)}
-                className={`fixed bottom-6 right-6 z-40 p-4 rounded-full shadow-2xl transition-all hover:scale-110 ${isConnected
+                className={`fixed bottom-6 right-6 z-40 p-4 rounded-full shadow-2xl transition-all hover:scale-110 cursor-pointer ${isConnected
                         ? 'bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600'
                         : 'bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700'
                     }`}
@@ -192,7 +192,7 @@ export default function WebSocketMonitor() {
                                                 </div>
                                                 <button
                                                     onClick={() => toggleExpand(event.id)}
-                                                    className="flex-shrink-0 p-2 hover:bg-white rounded-lg transition-colors"
+                                                    className="flex-shrink-0 p-2 hover:bg-white rounded-lg transition-colors cursor-pointer"
                                                 >
                                                     {isExpanded ? (
                                                         <MdExpandLess className="w-5 h-5" />

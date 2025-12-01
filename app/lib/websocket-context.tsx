@@ -38,7 +38,6 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
 
     useEffect(() => {
         if (!user) {
-            // Disconnect if user logs out
             if (socket) {
                 socket.disconnect();
                 setSocket(null);
@@ -48,11 +47,9 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
             return;
         }
 
-        // Get token from localStorage
         const token = localStorage.getItem('token');
         if (!token) return;
 
-        // Connect to WebSocket server
         const serverUrl = process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || 'http://localhost:3000';
 
         const newSocket = io(serverUrl, {
@@ -63,7 +60,6 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
             reconnectionAttempts: 5,
         });
 
-        // Connection events
         newSocket.on('connect', () => {
             setIsConnected(true);
             console.log('✅ WebSocket connected');
@@ -71,7 +67,7 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
 
         newSocket.on('connected', (data) => {
             setConnectionInfo(data);
-            showAlert('success', `WebSocket connected as ${data.email}`);
+            console.log('✅ Connected as:', data.email, '| Role:', data.role);
             addEvent('connected', data);
         });
 
@@ -83,10 +79,8 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
 
         newSocket.on('connect_error', (error) => {
             console.error('❌ WebSocket connection error:', error);
-            showAlert('error', 'WebSocket connection failed');
         });
 
-        // Task events
         newSocket.on('newTask', (data) => {
             addEvent('newTask', data);
             showAlert('info', `New task created: ${data.task?.title || 'Unknown'}`);
@@ -107,9 +101,26 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
             showAlert('success', `Task completed: ${data.task?.title || 'Unknown'}`);
         });
 
+        // User-specific task reminders (sent to individual users)
         newSocket.on('taskReminders', (data) => {
+            console.log('📬 Received task reminders:', data);
             addEvent('taskReminders', data);
-            showAlert('info', `${data.count} task reminder(s) sent`);
+
+            const count = data.count || 0;
+            if (count > 0) {
+                showAlert('info', `⏰ You have ${count} pending task(s) that need attention!`);
+
+                // Play notification sound (optional)
+                if (typeof window !== 'undefined' && 'Notification' in window) {
+                    if (Notification.permission === 'granted') {
+                        new Notification('Task Reminders', {
+                            body: `You have ${count} incomplete task(s) requiring attention`,
+                            icon: '/notification-icon.png',
+                            tag: 'task-reminder',
+                        });
+                    }
+                }
+            }
         });
 
         newSocket.on('testBroadcast', (data) => {
@@ -117,9 +128,17 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
             showAlert('info', 'Test broadcast received');
         });
 
+        newSocket.on('pong', (data) => {
+            addEvent('pong', data);
+        });
+
         setSocket(newSocket);
 
-        // Cleanup
+        // Request notification permission
+        if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'default') {
+            Notification.requestPermission();
+        }
+
         return () => {
             newSocket.disconnect();
             setSocket(null);
@@ -135,7 +154,7 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
             data,
             timestamp: new Date(),
         };
-        setEvents((prev) => [event, ...prev].slice(0, 100)); // Keep last 100 events
+        setEvents((prev) => [event, ...prev].slice(0, 100));
     };
 
     const clearEvents = () => {

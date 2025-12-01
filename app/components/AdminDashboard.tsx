@@ -9,17 +9,16 @@ import Button from './Button';
 import LoadingSpinner from './LoadingSpinner';
 import WebSocketMonitor from './WebSocketMonitor';
 import CronMonitor from './CronMonitor';
-import {
+import { 
   MdAdminPanelSettings,
   MdTask,
   MdWifi,
   MdSchedule,
   MdCheckCircle,
   MdPending,
-  MdNotifications,
-  MdLiveTv,
   MdLogout,
-  MdPerson
+  MdPerson,
+  MdRefresh
 } from 'react-icons/md';
 
 export default function AdminDashboard() {
@@ -37,7 +36,7 @@ export default function AdminDashboard() {
 
   const loadData = async () => {
     setLoading(true);
-
+    
     if (activeTab === 'tasks') {
       const result = await api.getAllTasks();
       if (result.success && result.data) {
@@ -53,22 +52,8 @@ export default function AdminDashboard() {
         showAlert('error', result.message || 'Failed to load WebSocket clients');
       }
     }
-
+    
     setLoading(false);
-  };
-
-  const handleTestBroadcast = async () => {
-    const result = await api.testBroadcast('taskUpdated', {
-      message: 'Test broadcast from admin dashboard',
-      testData: true,
-      timestamp: new Date().toISOString()
-    });
-
-    if (result.success) {
-      showAlert('success', result.message || 'Broadcast sent successfully!');
-    } else {
-      showAlert('error', result.message || 'Failed to send broadcast');
-    }
   };
 
   const tabs = [
@@ -183,10 +168,11 @@ export default function AdminDashboard() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id as any)}
-                  className={`px-4 py-3 sm:px-6 sm:py-4 rounded-xl font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer ${activeTab === tab.id
+                  className={`px-4 py-3 sm:px-6 sm:py-4 rounded-xl font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                    activeTab === tab.id
                       ? 'bg-gradient-to-r from-[#06402B] to-[#08573A] text-white shadow-lg'
                       : 'text-gray-700 hover:bg-gray-100'
-                    }`}
+                  }`}
                 >
                   <Icon className="w-5 h-5" />
                   <span className="hidden sm:inline">{tab.name}</span>
@@ -220,8 +206,9 @@ export default function AdminDashboard() {
                     >
                       <div className="flex flex-col gap-3">
                         <div className="flex items-start justify-between gap-4">
-                          <h3 className={`text-lg sm:text-xl font-bold flex-1 ${task.completed ? 'line-through text-gray-400' : 'text-gray-800'
-                            }`}>
+                          <h3 className={`text-lg sm:text-xl font-bold flex-1 ${
+                            task.completed ? 'line-through text-gray-400' : 'text-gray-800'
+                          }`}>
                             {task.title}
                           </h3>
                           {task.completed ? (
@@ -285,14 +272,14 @@ export default function AdminDashboard() {
                       </div>
                     </div>
                     <Button
-                      onClick={handleTestBroadcast}
-                      variant="success"
-                      icon={<MdLiveTv className="w-5 h-5" />}
+                      onClick={loadData}
+                      variant="primary"
+                      icon={<MdRefresh className="w-5 h-5" />}
                     >
-                      Test Broadcast
+                      Refresh
                     </Button>
                   </div>
-
+                  
                   <div className="bg-gray-50 p-4 rounded-xl overflow-auto">
                     <pre className="text-xs sm:text-sm text-gray-700 whitespace-pre-wrap">
                       {JSON.stringify(clients, null, 2)}

@@ -28,13 +28,36 @@ export interface WebSocketClient {
   rooms: string[];
 }
 
+export interface TaskReminder {
+  taskId: string;
+  userId: string;
+  userEmail: string;
+  title: string;
+  description: string;
+  createdAt: string;
+  age: string;
+  daysOld: number;
+}
+
+export interface CronJob {
+  name: string;
+  schedule: string;
+  running: boolean;
+  nextExecution?: string;
+  lastRun?: string;
+}
+
 export interface CronStatus {
   cronEnabled: boolean;
-  jobs: Array<{
-    name: string;
-    schedule: string;
-    running: boolean;
-  }>;
+  jobs: CronJob[];
+}
+
+export interface ReminderResponse {
+  message: string;
+  count: number;
+  thresholdHours: number;
+  tasks: TaskReminder[];
+  timestamp: string;
 }
 
 class ApiClient {
@@ -192,29 +215,14 @@ class ApiClient {
     }
   }
 
-  async testBroadcast(event: string, data: any): Promise<ApiResponse> {
-    try {
-      const response = await fetch(`${API_BASE_URL}/websocket/test-broadcast`, {
-        method: 'POST',
-        headers: { ...this.getAuthHeader(), 'Content-Type': 'application/json' },
-        body: JSON.stringify({ event, data }),
-      });
-      return this.handleResponse(response);
-    } catch (error) {
-      return {
-        success: false,
-        message: 'Failed to send broadcast',
-      };
-    }
-  }
-
-  async triggerReminders(): Promise<ApiResponse<{ timestamp: string }>> {
+  // Cron job endpoints
+  async triggerReminders(): Promise<ApiResponse<ReminderResponse>> {
     try {
       const response = await fetch(`${API_BASE_URL}/cron/trigger-reminders`, {
         method: 'POST',
         headers: this.getAuthHeader(),
       });
-      return this.handleResponse<{ timestamp: string }>(response);
+      return this.handleResponse<ReminderResponse>(response);
     } catch (error) {
       return {
         success: false,

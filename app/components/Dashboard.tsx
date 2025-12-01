@@ -11,6 +11,7 @@ import Textarea from './Textarea';
 import Modal from './Modal';
 import LoadingSpinner from './LoadingSpinner';
 import WebSocketMonitor from './WebSocketMonitor';
+import TaskReminderNotification from './TaskReminderNotification';
 import {
   MdTask,
   MdAdd,
@@ -373,6 +374,9 @@ export default function Dashboard() {
 
       {/* WebSocket Monitor - Floating Button */}
       <WebSocketMonitor />
+
+      {/* Task Reminder Notification - For regular users */}
+      <TaskReminderNotification />
     </div>
   );
 }
