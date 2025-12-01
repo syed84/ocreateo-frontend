@@ -4,9 +4,12 @@ import { useEffect, useState } from 'react';
 import { api, Task } from '../lib/api';
 import { useAuth } from '../lib/auth-context';
 import { useAlert } from '../lib/alert-context';
+import { useWebSocket } from '../lib/websocket-context';
 import Button from './Button';
 import LoadingSpinner from './LoadingSpinner';
-import { 
+import WebSocketMonitor from './WebSocketMonitor';
+import CronMonitor from './CronMonitor';
+import {
   MdAdminPanelSettings,
   MdTask,
   MdWifi,
@@ -16,16 +19,15 @@ import {
   MdNotifications,
   MdLiveTv,
   MdLogout,
-  MdPerson,
-  MdAnalytics
+  MdPerson
 } from 'react-icons/md';
 
 export default function AdminDashboard() {
   const { user } = useAuth();
   const { showAlert } = useAlert();
+  const { isConnected } = useWebSocket();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [clients, setClients] = useState<any>(null);
-  const [cronStatus, setCronStatus] = useState<any>(null);
   const [activeTab, setActiveTab] = useState<'tasks' | 'websocket' | 'cron'>('tasks');
   const [loading, setLoading] = useState(true);
 
@@ -35,7 +37,7 @@ export default function AdminDashboard() {
 
   const loadData = async () => {
     setLoading(true);
-    
+
     if (activeTab === 'tasks') {
       const result = await api.getAllTasks();
       if (result.success && result.data) {
@@ -50,15 +52,8 @@ export default function AdminDashboard() {
       } else {
         showAlert('error', result.message || 'Failed to load WebSocket clients');
       }
-    } else if (activeTab === 'cron') {
-      const result = await api.getCronStatus();
-      if (result.success) {
-        setCronStatus(result.data);
-      } else {
-        showAlert('error', result.message || 'Failed to load cron status');
-      }
     }
-    
+
     setLoading(false);
   };
 
@@ -68,21 +63,11 @@ export default function AdminDashboard() {
       testData: true,
       timestamp: new Date().toISOString()
     });
-    
+
     if (result.success) {
       showAlert('success', result.message || 'Broadcast sent successfully!');
     } else {
       showAlert('error', result.message || 'Failed to send broadcast');
-    }
-  };
-
-  const handleTriggerReminders = async () => {
-    const result = await api.triggerReminders();
-    
-    if (result.success) {
-      showAlert('success', result.message || 'Reminders triggered successfully!');
-    } else {
-      showAlert('error', result.message || 'Failed to trigger reminders');
     }
   };
 
@@ -105,7 +90,15 @@ export default function AdminDashboard() {
               <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-md">
                 <MdAdminPanelSettings className="w-6 h-6 text-[#06402B]" />
               </div>
-              <h1 className="text-xl sm:text-2xl font-bold text-white">Admin Dashboard</h1>
+              <div>
+                <h1 className="text-xl sm:text-2xl font-bold text-white">Admin Dashboard</h1>
+                {isConnected && (
+                  <p className="text-xs text-green-300 flex items-center gap-1">
+                    <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+                    WebSocket Connected
+                  </p>
+                )}
+              </div>
             </div>
             <div className="flex items-center gap-3 sm:gap-4">
               <div className="flex items-center gap-2">
@@ -175,7 +168,7 @@ export default function AdminDashboard() {
                     {tasks.length > 0 ? Math.round((completedTasks / tasks.length) * 100) : 0}%
                   </p>
                 </div>
-                <div className="text-blue-600 text-2xl font-bold"><MdAnalytics className="w-8 h-8 text-blue-600"/></div>
+                <div className="text-blue-600 text-2xl font-bold">📊</div>
               </div>
             </div>
           </div>
@@ -190,11 +183,10 @@ export default function AdminDashboard() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id as any)}
-                  className={`px-4 py-3 sm:px-6 sm:py-4 rounded-xl font-semibold transition-all flex items-center justify-center gap-2 ${
-                    activeTab === tab.id
+                  className={`px-4 py-3 sm:px-6 sm:py-4 rounded-xl font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer ${activeTab === tab.id
                       ? 'bg-gradient-to-r from-[#06402B] to-[#08573A] text-white shadow-lg'
                       : 'text-gray-700 hover:bg-gray-100'
-                  }`}
+                    }`}
                 >
                   <Icon className="w-5 h-5" />
                   <span className="hidden sm:inline">{tab.name}</span>
@@ -206,7 +198,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* Content */}
-        {loading ? (
+        {loading && activeTab !== 'cron' ? (
           <div className="flex justify-center py-20">
             <LoadingSpinner size="xl" text="Loading data..." />
           </div>
@@ -228,9 +220,8 @@ export default function AdminDashboard() {
                     >
                       <div className="flex flex-col gap-3">
                         <div className="flex items-start justify-between gap-4">
-                          <h3 className={`text-lg sm:text-xl font-bold flex-1 ${
-                            task.completed ? 'line-through text-gray-400' : 'text-gray-800'
-                          }`}>
+                          <h3 className={`text-lg sm:text-xl font-bold flex-1 ${task.completed ? 'line-through text-gray-400' : 'text-gray-800'
+                            }`}>
                             {task.title}
                           </h3>
                           {task.completed ? (
@@ -301,9 +292,9 @@ export default function AdminDashboard() {
                       Test Broadcast
                     </Button>
                   </div>
-                  
+
                   <div className="bg-gray-50 p-4 rounded-xl overflow-auto">
-                    <pre className="text-xs sm:text-sm text-gray-700">
+                    <pre className="text-xs sm:text-sm text-gray-700 whitespace-pre-wrap">
                       {JSON.stringify(clients, null, 2)}
                     </pre>
                   </div>
@@ -312,48 +303,17 @@ export default function AdminDashboard() {
             )}
 
             {/* Cron Tab */}
-            {activeTab === 'cron' && cronStatus && (
-              <div className="animate-fade-in space-y-6">
-                <div className="bg-white p-6 rounded-2xl shadow-lg">
-                  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-                    <div className="flex items-center gap-3">
-                      <MdSchedule className="w-8 h-8 text-[#06402B]" />
-                      <div>
-                        <h2 className="text-xl sm:text-2xl font-bold text-gray-800">
-                          Cron Jobs Status
-                        </h2>
-                        <p className="text-sm mt-1">
-                          Status: {cronStatus.cronEnabled ? (
-                            <span className="text-green-600 font-bold flex items-center gap-1">
-                              <MdCheckCircle className="w-4 h-4" />
-                              Enabled
-                            </span>
-                          ) : (
-                            <span className="text-red-600 font-bold">✕ Disabled</span>
-                          )}
-                        </p>
-                      </div>
-                    </div>
-                    <Button
-                      onClick={handleTriggerReminders}
-                      variant="success"
-                      icon={<MdNotifications className="w-5 h-5" />}
-                    >
-                      Trigger Reminders
-                    </Button>
-                  </div>
-                  
-                  <div className="bg-gray-50 p-4 rounded-xl overflow-auto">
-                    <pre className="text-xs sm:text-sm text-gray-700">
-                      {JSON.stringify(cronStatus, null, 2)}
-                    </pre>
-                  </div>
-                </div>
+            {activeTab === 'cron' && (
+              <div className="animate-fade-in">
+                <CronMonitor />
               </div>
             )}
           </>
         )}
       </div>
+
+      {/* WebSocket Monitor - Floating Button */}
+      <WebSocketMonitor />
     </div>
   );
 }

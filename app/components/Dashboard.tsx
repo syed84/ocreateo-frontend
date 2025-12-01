@@ -4,17 +4,19 @@ import { useEffect, useState } from 'react';
 import { api, Task } from '../lib/api';
 import { useAuth } from '../lib/auth-context';
 import { useAlert } from '../lib/alert-context';
+import { useWebSocket } from '../lib/websocket-context';
 import Button from './Button';
 import Input from './Input';
 import Textarea from './Textarea';
 import Modal from './Modal';
 import LoadingSpinner from './LoadingSpinner';
-import { 
-  MdTask, 
-  MdAdd, 
-  MdCheckCircle, 
-  MdPending, 
-  MdEdit, 
+import WebSocketMonitor from './WebSocketMonitor';
+import {
+  MdTask,
+  MdAdd,
+  MdCheckCircle,
+  MdPending,
+  MdEdit,
   MdDelete,
   MdLogout,
   MdCheckBox,
@@ -24,6 +26,7 @@ import {
 export default function Dashboard() {
   const { user } = useAuth();
   const { showAlert } = useAlert();
+  const { isConnected } = useWebSocket();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
@@ -51,7 +54,7 @@ export default function Dashboard() {
   const handleCreateOrUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
-    
+
     const result = editingTask
       ? await api.updateTask(editingTask.taskId, { title, description })
       : await api.createTask(title, description);
@@ -127,7 +130,15 @@ export default function Dashboard() {
               <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-md">
                 <MdTask className="w-6 h-6 text-[#06402B]" />
               </div>
-              <h1 className="text-xl sm:text-2xl font-bold text-white">My Tasks</h1>
+              <div>
+                <h1 className="text-xl sm:text-2xl font-bold text-white">My Tasks</h1>
+                {isConnected && (
+                  <p className="text-xs text-green-300 flex items-center gap-1">
+                    <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+                    WebSocket Connected
+                  </p>
+                )}
+              </div>
             </div>
             <div className="flex items-center gap-3 sm:gap-4">
               <span className="text-white text-sm sm:text-base font-medium truncate max-w-[150px] sm:max-w-none">
@@ -251,10 +262,9 @@ export default function Dashboard() {
                 className="bg-white p-4 sm:p-6 rounded-2xl shadow-lg border border-gray-100 hover:shadow-xl transition-all duration-300 animate-fade-in"
               >
                 <div className="flex flex-col sm:flex-row items-start gap-4">
-                  {/* Checkbox */}
                   <button
                     onClick={() => handleToggleComplete(task)}
-                    className="flex-shrink-0 mt-1"
+                    className="flex-shrink-0 mt-1 cursor-pointer"
                   >
                     {task.completed ? (
                       <MdCheckBox className="w-6 h-6 text-[#06402B] hover:text-[#075033] transition-colors" />
@@ -263,16 +273,13 @@ export default function Dashboard() {
                     )}
                   </button>
 
-                  {/* Content */}
                   <div className="flex-1 min-w-0">
-                    <h3 className={`text-lg sm:text-xl font-bold break-words mb-2 ${
-                      task.completed ? 'line-through text-gray-400' : 'text-gray-800'
-                    }`}>
+                    <h3 className={`text-lg sm:text-xl font-bold break-words mb-2 ${task.completed ? 'line-through text-gray-400' : 'text-gray-800'
+                      }`}>
                       {task.title}
                     </h3>
-                    <p className={`text-sm sm:text-base break-words mb-3 ${
-                      task.completed ? 'text-gray-400' : 'text-gray-600'
-                    }`}>
+                    <p className={`text-sm sm:text-base break-words mb-3 ${task.completed ? 'text-gray-400' : 'text-gray-600'
+                      }`}>
                       {task.description}
                     </p>
                     <div className="flex flex-wrap gap-2 text-xs sm:text-sm">
@@ -287,7 +294,6 @@ export default function Dashboard() {
                     </div>
                   </div>
 
-                  {/* Actions */}
                   <div className="flex gap-2 w-full sm:w-auto">
                     <Button
                       onClick={() => openEditModal(task)}
@@ -364,6 +370,9 @@ export default function Dashboard() {
           </div>
         </form>
       </Modal>
+
+      {/* WebSocket Monitor - Floating Button */}
+      <WebSocketMonitor />
     </div>
   );
 }
