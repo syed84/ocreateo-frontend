@@ -51,7 +51,7 @@ export default function Alert({ type, message, onClose, duration = 5000 }: Alert
         <p className="flex-1 text-sm font-medium">{message}</p>
         <button
           onClick={onClose}
-          className="flex-shrink-0 hover:opacity-70 transition-opacity"
+          className="flex-shrink-0 cursor-pointer hover:opacity-70 transition-opacity"
         >
           <IoClose className="w-5 h-5" />
         </button>

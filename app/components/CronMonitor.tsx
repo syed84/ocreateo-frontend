@@ -117,7 +117,7 @@ export default function CronMonitor() {
     return (
         <div className="space-y-6">
             {/* Header Card */}
-            <div className="bg-gradient-to-r from-purple-500 to-indigo-600 rounded-2xl shadow-xl p-6 text-white">
+            <div className="bg-gradient-to-r from-purple-500 to-indigo-600 rounded-2xl shadow-xl p-6 ">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
                     <div className="flex items-center gap-3">
                         <div className="w-12 h-12 bg-white bg-opacity-20 rounded-xl flex items-center justify-center">
@@ -133,7 +133,7 @@ export default function CronMonitor() {
                         variant="outline"
                         size="sm"
                         icon={<MdRefresh className="w-4 h-4" />}
-                        className="!bg-white !bg-opacity-20 !text-white !border-white hover:!bg-opacity-30"
+                        className="!bg-white !bg-opacity-20 !cursor-pointer !border-white hover:!bg-black"
                     >
                         Refresh
                     </Button>
@@ -157,7 +157,7 @@ export default function CronMonitor() {
             </div>
 
             {/* Latest Reminders Summary */}
-            {latestReminders && latestReminders.tasks && latestReminders.tasks.length > 0 && (
+            {/* {latestReminders && latestReminders.tasks && latestReminders.tasks.length > 0 && (
                 <div className="bg-gradient-to-r from-orange-500 to-red-500 rounded-2xl shadow-xl p-6 text-white animate-fade-in">
                     <div className="flex items-start justify-between gap-4 mb-4">
                         <div className="flex items-center gap-3">
@@ -176,7 +176,7 @@ export default function CronMonitor() {
                             variant="outline"
                             size="sm"
                             icon={<MdInfo className="w-4 h-4" />}
-                            className="!bg-white !bg-opacity-20 !text-white !border-white hover:!bg-opacity-30"
+                            className="!bg-white !bg-opacity-20 !border-white hover:!bg-black"
                         >
                             View Details
                         </Button>
@@ -184,22 +184,22 @@ export default function CronMonitor() {
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div className="bg-white bg-opacity-20 rounded-xl p-4">
-                            <p className="text-sm font-medium text-orange-100">Tasks Pending</p>
+                            <p className="text-sm font-medium ">Tasks Pending</p>
                             <p className="text-3xl font-bold mt-1">{latestReminders.count}</p>
                         </div>
                         <div className="bg-white bg-opacity-20 rounded-xl p-4">
-                            <p className="text-sm font-medium text-orange-100">Threshold</p>
+                            <p className="text-sm font-medium ">Threshold</p>
                             <p className="text-3xl font-bold mt-1">{latestReminders.thresholdHours}h</p>
                         </div>
                         <div className="bg-white bg-opacity-20 rounded-xl p-4">
-                            <p className="text-sm font-medium text-orange-100">Oldest Task</p>
+                            <p className="text-sm font-medium ">Oldest Task</p>
                             <p className="text-3xl font-bold mt-1">
                                 {Math.max(...latestReminders.tasks.map((t: TaskReminder) => t.daysOld))}d
                             </p>
                         </div>
                     </div>
                 </div>
-            )}
+            )} */}  
 
             {/* Quick Actions */}
             <div className="bg-white p-6 rounded-2xl shadow-lg">
@@ -328,31 +328,6 @@ export default function CronMonitor() {
                     </div>
                 </div>
 
-                {/* Reminder Stats */}
-                {latestReminders && (
-                    <div className="bg-white p-6 rounded-2xl shadow-lg">
-                        <h3 className="font-bold text-lg text-gray-800 mb-4 flex items-center gap-2">
-                            <MdWarning className="w-5 h-5 text-orange-600" />
-                            Reminder Statistics
-                        </h3>
-                        <div className="space-y-3 text-sm">
-                            <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                                <span className="text-gray-600 font-medium">Total Reminders:</span>
-                                <span className="font-bold text-gray-800">{latestReminders.count}</span>
-                            </div>
-                            <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                                <span className="text-gray-600 font-medium">Threshold:</span>
-                                <span className="font-bold text-gray-800">{latestReminders.thresholdHours} hours</span>
-                            </div>
-                            <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                                <span className="text-gray-600 font-medium">Last Triggered:</span>
-                                <span className="font-bold text-gray-800">
-                                    {new Date(latestReminders.timestamp).toLocaleTimeString()}
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                )}
             </div>
 
             {/* Raw Data */}
@@ -365,83 +340,6 @@ export default function CronMonitor() {
                 </div>
             </div>
 
-            {/* Reminders Detail Modal */}
-            {/* <Modal
-                isOpen={showRemindersModal}
-                onClose={() => setShowRemindersModal(false)}
-                title="Task Reminders Details"
-                size="xl"
-            >
-                {latestReminders && latestReminders.tasks && (
-                    <div className="space-y-4">
-                        <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-4">
-                            <div className="flex items-center gap-2 mb-2">
-                                <MdInfo className="w-5 h-5 text-blue-600" />
-                                <h3 className="font-bold text-blue-900">Reminder Summary</h3>
-                            </div>
-                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
-                                <div>
-                                    <span className="text-gray-600">Total Tasks:</span>
-                                    <p className="font-bold text-gray-900">{latestReminders.count}</p>
-                                </div>
-                                <div>
-                                    <span className="text-gray-600">Threshold:</span>
-                                    <p className="font-bold text-gray-900">{latestReminders.thresholdHours}h</p>
-                                </div>
-                                <div>
-                                    <span className="text-gray-600">Triggered:</span>
-                                    <p className="font-bold text-gray-900">
-                                        {new Date(latestReminders.timestamp).toLocaleTimeString()}
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="space-y-3 max-h-[500px] overflow-y-auto pr-2">
-                            {latestReminders.tasks.map((task: TaskReminder, index: number) => {
-                                const priority = getPriorityLabel(task.daysOld);
-                                return (
-                                    <div
-                                        key={task.taskId}
-                                        className={`border-l-4 rounded-xl p-4 ${getPriorityColor(task.daysOld)}`}
-                                    >
-                                        <div className="flex items-start justify-between gap-3 mb-3">
-                                            <div className="flex-1">
-                                                <h4 className="font-bold text-gray-800 text-lg mb-1">
-                                                    {index + 1}. {task.title}
-                                                </h4>
-                                                <p className="text-sm text-gray-600">{task.description}</p>
-                                            </div>
-                                            <span className={`${priority.color} px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap`}>
-                                                {priority.text}
-                                            </span>
-                                        </div>
-
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-white bg-opacity-50 p-3 rounded-lg">
-                                            <div>
-                                                <span className="text-gray-600 font-semibold">User:</span>
-                                                <p className="text-gray-800 truncate">{task.userEmail}</p>
-                                            </div>
-                                            <div>
-                                                <span className="text-gray-600 font-semibold">Age:</span>
-                                                <p className="text-gray-800 font-bold">{task.age}</p>
-                                            </div>
-                                            <div>
-                                                <span className="text-gray-600 font-semibold">Created:</span>
-                                                <p className="text-gray-800">{new Date(task.createdAt).toLocaleDateString()}</p>
-                                            </div>
-                                            <div>
-                                                <span className="text-gray-600 font-semibold">Days Old:</span>
-                                                <p className="text-gray-800 font-bold">{task.daysOld} day(s)</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    </div>
-                )}
-            </Modal> */}
         </div>
     );
 }

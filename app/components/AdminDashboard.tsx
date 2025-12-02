@@ -18,7 +18,10 @@ import {
   MdPending,
   MdLogout,
   MdPerson,
-  MdRefresh
+  MdRefresh,
+  MdCheckBoxOutlineBlank,
+  MdMenu,
+  MdClose,
 } from 'react-icons/md';
 
 export default function AdminDashboard() {
@@ -29,6 +32,8 @@ export default function AdminDashboard() {
   const [clients, setClients] = useState<any>(null);
   const [activeTab, setActiveTab] = useState<'tasks' | 'websocket' | 'cron'>('tasks');
   const [loading, setLoading] = useState(true);
+  const [menuOpen, setMenuOpen] = useState(false);
+
 
   useEffect(() => {
     loadData();
@@ -70,7 +75,7 @@ export default function AdminDashboard() {
       {/* Header */}
       <nav className="bg-gradient-to-r from-[#06402B] to-[#08573A] shadow-xl sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row justify-between items-center gap-4 py-4">
+          <div className="flex  sm:flex-row justify-between items-center gap-4 py-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-md">
                 <MdAdminPanelSettings className="w-6 h-6 text-[#06402B]" />
@@ -84,8 +89,19 @@ export default function AdminDashboard() {
                   </p>
                 )}
               </div>
+              </div>
+                        {/* Hamburger for mobile */}
+            <div className=" items-center">
+              <button
+                onClick={() => setMenuOpen(!menuOpen)}
+                className="text-white cursor-pointer focus:outline-none"
+                aria-label="Open menu"
+              >
+                {menuOpen ? <MdClose className="w-7 h-7" /> : <MdMenu className="w-7 h-7" />}
+              </button>
             </div>
-            <div className="flex items-center gap-3 sm:gap-4">
+            {/* Desktop menu */}
+            {/* <div className="flex items-center gap-3 sm:gap-4">
               <div className="flex items-center gap-2">
                 <MdPerson className="w-5 h-5 text-white" />
                 <span className="text-white text-sm sm:text-base font-medium truncate max-w-[150px] sm:max-w-none">
@@ -106,7 +122,29 @@ export default function AdminDashboard() {
               >
                 <span className="hidden sm:inline">Logout</span>
               </Button>
-            </div>
+            </div> */}
+
+             {menuOpen && (
+              <div className="absolute flex top-full right-0 mt-2 w-56 bg-white rounded-xl shadow-lg z-50 flex flex-col p-4 animate-fade-in">
+                <div className="flex items-center gap-2 mb-3">
+                  <MdPerson className="w-5 h-5 text-[#06402B]" />
+                  <span className="text-gray-800 text-sm font-medium truncate">{user?.email}</span>
+                  {/* <span className="bg-yellow-400 text-black px-2 py-1 rounded-lg text-xs font-bold">ADMIN</span> */}
+                </div>
+                <Button
+                  variant="danger"
+                  size="sm"
+                  onClick={() => {
+                    api.logout();
+                    window.location.reload();
+                  }}
+                  icon={<MdLogout className="w-4 h-4" />}
+                  fullWidth
+                >
+                  Logout
+                </Button>
+              </div>
+            )}
           </div>
         </div>
       </nav>
@@ -168,7 +206,7 @@ export default function AdminDashboard() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id as any)}
-                  className={`px-4 py-3 sm:px-6 sm:py-4 rounded-xl font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                  className={`px-4 py-3 cursor-pointer sm:px-6 sm:py-4 rounded-xl font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer ${
                     activeTab === tab.id
                       ? 'bg-gradient-to-r from-[#06402B] to-[#08573A] text-white shadow-lg'
                       : 'text-gray-700 hover:bg-gray-100'

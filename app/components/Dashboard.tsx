@@ -11,7 +11,6 @@ import Textarea from './Textarea';
 import Modal from './Modal';
 import LoadingSpinner from './LoadingSpinner';
 import WebSocketMonitor from './WebSocketMonitor';
-import TaskReminderNotification from './TaskReminderNotification';
 import {
   MdTask,
   MdAdd,
@@ -21,7 +20,10 @@ import {
   MdDelete,
   MdLogout,
   MdCheckBox,
-  MdCheckBoxOutlineBlank
+  MdCheckBoxOutlineBlank,
+  MdMenu,
+  MdClose,
+  MdPerson,
 } from 'react-icons/md';
 
 export default function Dashboard() {
@@ -36,6 +38,7 @@ export default function Dashboard() {
   const [description, setDescription] = useState('');
   const [filter, setFilter] = useState<'all' | 'completed' | 'pending'>('all');
   const [submitting, setSubmitting] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     loadTasks();
@@ -126,7 +129,7 @@ export default function Dashboard() {
       {/* Header */}
       <nav className="bg-gradient-to-r from-[#06402B] to-[#08573A] shadow-xl sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row justify-between items-center gap-4 py-4">
+          <div className="flex sm:flex-row justify-between items-center gap-4 py-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-md">
                 <MdTask className="w-6 h-6 text-[#06402B]" />
@@ -141,10 +144,27 @@ export default function Dashboard() {
                 )}
               </div>
             </div>
-            <div className="flex items-center gap-3 sm:gap-4">
-              <span className="text-white text-sm sm:text-base font-medium truncate max-w-[150px] sm:max-w-none">
-                {user?.email}
-              </span>
+            {/* Hamburger for mobile */}
+            <div className=" items-center">
+              <button
+                onClick={() => setMenuOpen(!menuOpen)}
+                className="text-white cursor-pointer focus:outline-none"
+                aria-label="Open menu"
+              >
+                {menuOpen ? <MdClose className="w-7 h-7" /> : <MdMenu className="w-7 h-7" />}
+              </button>
+            </div>
+            {/* Desktop menu */}
+            {/* <div className="hidden sm:flex items-center gap-3 sm:gap-4">
+              <div className="flex items-center gap-2">
+                <MdPerson className="w-5 h-5 text-white" />
+                <span className="text-white text-sm sm:text-base font-medium truncate max-w-[150px] sm:max-w-none">
+                  {user?.email}
+                </span>
+                <span className="bg-yellow-400 text-black px-2 py-1 rounded-lg text-xs font-bold">
+                  ADMIN
+                </span>
+              </div>
               <Button
                 variant="danger"
                 size="sm"
@@ -156,7 +176,29 @@ export default function Dashboard() {
               >
                 <span className="hidden sm:inline">Logout</span>
               </Button>
-            </div>
+            </div> */}
+            {/* Mobile dropdown menu */}
+            {menuOpen && (
+              <div className="absolute flex top-full right-0 mt-2 w-56 bg-white rounded-xl shadow-lg z-50 flex flex-col p-4 animate-fade-in">
+                <div className="flex items-center gap-2 mb-3">
+                  <MdPerson className="w-5 h-5 text-[#06402B]" />
+                  <span className="text-gray-800 text-sm font-medium truncate">{user?.email}</span>
+                  {/* <span className="bg-yellow-400 text-black px-2 py-1 rounded-lg text-xs font-bold">ADMIN</span> */}
+                </div>
+                <Button
+                  variant="danger"
+                  size="sm"
+                  onClick={() => {
+                    api.logout();
+                    window.location.reload();
+                  }}
+                  icon={<MdLogout className="w-4 h-4" />}
+                  fullWidth
+                >
+                  Logout
+                </Button>
+              </div>
+            )}
           </div>
         </div>
       </nav>
@@ -209,7 +251,7 @@ export default function Dashboard() {
               icon={<MdAdd className="w-5 h-5" />}
               size="lg"
               fullWidth
-              className="lg:w-auto"
+              className="lg:w-auto cursor-pointer"
             >
               Create New Task
             </Button>
@@ -375,8 +417,6 @@ export default function Dashboard() {
       {/* WebSocket Monitor - Floating Button */}
       <WebSocketMonitor />
 
-      {/* Task Reminder Notification - For regular users */}
-      <TaskReminderNotification />
     </div>
   );
 }

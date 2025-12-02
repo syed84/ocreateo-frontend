@@ -43,7 +43,7 @@ export default function LoginPage() {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-50 to-emerald-100 px-4">
+        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#06402B] via-emerald-500 to-[#06402B] px-4">
             <div className="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md animate-fade-in">
                 <div className="text-center mb-8">
                     <div className="w-16 h-16 bg-[#06402B] rounded-full flex items-center justify-center mx-auto mb-4">
@@ -126,9 +126,17 @@ export default function LoginPage() {
                             setIsLogin(!isLogin);
                             setPassword('');
                         }}
-                        className="text-[#06402B] hover:text-[#075033] font-semibold transition-colors"
+                        className="text-[#06402B] cursor-pointer hover:text-[#075033] font-semibold transition-colors"
                     >
-                        {isLogin ? "Don't have an account? Register" : 'Already have an account? Login'}
+                        {isLogin ? (
+                            <>
+                                Don't have an account? <span className='text-blue-500'>Register</span>
+                            </>
+                        ) : (
+                            <>
+                                Already have an account? <span className='text-blue-500'>Sign in</span>
+                            </>
+                        )}
                     </button>
                 </div>
             </div>

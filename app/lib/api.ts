@@ -7,6 +7,7 @@ export interface ApiResponse<T = any> {
 }
 
 export interface User {
+  token: any;
   userId: string;
   email: string;
   role: 'user' | 'admin';

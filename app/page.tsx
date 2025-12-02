@@ -5,6 +5,7 @@ import { useAuth } from './lib/auth-context';
 import LoginPage from './components/LoginPage';
 import Dashboard from './components/Dashboard';
 import AdminDashboard from './components/AdminDashboard';
+import LoadingSpinner from './components/LoadingSpinner';
 
 export default function Home() {
   const { user, isLoading } = useAuth();
@@ -18,8 +19,7 @@ export default function Home() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="flex flex-col items-center gap-4">
-          <div className="spinner border-[#06402B]" style={{ width: '48px', height: '48px', borderWidth: '4px' }}></div>
-          <p className="text-xl text-gray-600 font-medium">Loading...</p>
+        <LoadingSpinner  size="xl" text="Loading..." />
         </div>
       </div>
     );

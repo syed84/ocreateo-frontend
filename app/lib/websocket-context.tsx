@@ -80,6 +80,12 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         newSocket.on('connect_error', (error) => {
             console.error('❌ WebSocket connection error:', error);
         });
+        // newSocket.on('connect_error', (error) => {
+        //     console.error('❌ WebSocket connection error:', error);
+        //     if (error?.message) {
+        //         showAlert('error',`WebSocket connection failed!`);
+        //     }
+        // });
 
         newSocket.on('newTask', (data) => {
             addEvent('newTask', data);
@@ -101,9 +107,9 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
             showAlert('success', `Task completed: ${data.task?.title || 'Unknown'}`);
         });
 
-        // User-specific task reminders (sent to individual users)
-        newSocket.on('taskReminders', (data) => {
-            console.log('📬 Received task reminders:', data);
+        // User-specific task reminders
+        newSocket.on('userTaskReminders', (data) => {
+            console.log('📬 Received user task reminders:', data);
             addEvent('taskReminders', data);
 
             const count = data.count || 0;
@@ -117,6 +123,39 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
                             body: `You have ${count} incomplete task(s) requiring attention`,
                             icon: '/notification-icon.png',
                             tag: 'task-reminder',
+                        });
+                    }
+                }
+            }
+        });
+
+        // Admin task reminders summary
+        newSocket.on('adminTaskReminders', (data) => {
+            console.log('📊 Received admin task reminders:', data);
+            
+            // Transform admin data to match component expectations
+            const transformedData = {
+                message: data.message,
+                count: data.summary?.totalTasks || 0,
+                tasks: data.allTasks || [],
+                thresholdHours: data.summary?.thresholdHours,
+                timestamp: data.timestamp,
+                summary: data.summary,
+                userSummaries: data.userSummaries,
+            };
+            
+            addEvent('taskReminders', transformedData);
+
+            const count = data.summary?.totalTasks || 0;
+            if (count > 0) {
+                showAlert('info', `📊 ${count} incomplete task(s) from ${data.summary?.totalUsers || 0} user(s) need attention`);
+
+                if (typeof window !== 'undefined' && 'Notification' in window) {
+                    if (Notification.permission === 'granted') {
+                        new Notification('Admin: Task Reminders', {
+                            body: `${count} tasks from ${data.summary?.totalUsers || 0} users need attention`,
+                            icon: '/notification-icon.png',
+                            tag: 'admin-task-reminder',
                         });
                     }
                 }
